@@ -41,14 +41,13 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <body>
 <main>
 <header>SECRET MESSAGE</header>
-<p class="notice">Site independente para envio de mensagens identificadas. Não é afiliado a aplicativos de terceiros.</p>
+<p class="notice">Site independente, sem vínculo com outros aplicativos.</p>
 <form id="form">
 <section class="card">
 <div class="person"><p class="handle" id="recipient">Destinatário</p><h1>Envie uma mensagem identificada</h1></div>
 <div class="compose"><textarea id="message" required maxlength="1000" placeholder="Escreva sua mensagem..." aria-label="Sua mensagem"></textarea><p class="count" id="count">0/1000</p></div>
 </section>
-<p id="disclosure" class="notice">Seu nome de perfil Google, a mensagem e o horário serão registrados em uma planilha privada, acessível ao responsável e ao destinatário autorizado. A mensagem não é anônima para eles.</p>
-<label class="consent"><input type="checkbox" id="consent" required disabled><span>Autorizo o registro do meu nome Google junto à mensagem, para que o responsável e o destinatário autorizado possam identificá-la.</span></label>
+<label class="consent" id="disclosure"><input type="checkbox" id="consent" required disabled><span>Autorizo o registro do meu nome Google, da mensagem e do horário em uma planilha privada, acessível ao responsável e ao destinatário autorizado. O envio não é anônimo para eles.</span></label>
 <div class="auth">
 <div id="googleButton" hidden></div>
 <p id="loginStatus" class="notice" role="status">Verificando disponibilidade...</p>
@@ -57,7 +56,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <button class="primary" type="submit" id="send" disabled aria-describedby="disclosure">Enviar mensagem identificada</button>
 <p class="status" id="status" role="status"></p>
 </form>
-<section class="success" id="success" hidden><h2>Mensagem enviada!</h2><p class="notice">O servidor confirmou o recebimento da sua mensagem identificada.</p><button class="primary" id="again" type="button">Escrever outra mensagem</button></section>
+<section class="success" id="success" hidden><h2>Mensagem enviada!</h2><p class="notice">Recebimento confirmado.</p><button class="primary" id="again" type="button">Escrever outra mensagem</button></section>
 <footer><a href="#privacidade" id="privacyLink">Privacidade</a> · <a href="#termos" id="termsLink">Termos de uso</a><p style="margin-top:10px">Secret Message · serviço independente</p></footer>
 </main>
 <dialog id="privacy"><h2>Privacidade</h2><p>O serviço utiliza o login Google para validar a identidade do remetente. Apenas o nome de perfil, a mensagem e o horário são registrados na planilha privada pelo servidor. O responsável e o destinatário autorizado podem consultar essas informações para receber e moderar mensagens.</p><p id="details">Informações de contato e retenção ainda indisponíveis. O envio permanece bloqueado até a configuração do serviço.</p><form method="dialog"><button class="primary">Fechar</button></form></dialog>
@@ -79,7 +78,7 @@ function clearLogin(){
 }
 message.addEventListener("input",refresh);
 consent.addEventListener("change",()=>{
- if(!consent.checked){clearLogin();$("loginStatus").textContent="Autorize o registro para continuar.";}
+ if(!consent.checked){clearLogin();$("loginStatus").textContent="";}
  else $("loginStatus").textContent=googleReady?"Escolha sua conta no botão oficial do Google.":"Aguarde o carregamento do Google.";
  refresh();
 });
@@ -101,10 +100,10 @@ async function init(){
  try{
  google.accounts.id.initialize({client_id:c.clientId,auto_select:false,button_auto_select:false,callback:r=>{
  if(!consent.checked||!ready||typeof r.credential!=="string")return;
- credential=r.credential;$("loginStatus").textContent="Conta Google autorizada. Confirme o envio da mensagem identificada.";refresh();
+ credential=r.credential;$("loginStatus").textContent="Conta Google conectada.";refresh();
  }});
  google.accounts.id.renderButton($("googleButton"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"pt_BR"});
- ready=true;googleReady=true;consent.disabled=false;$("loginStatus").textContent="Autorize o registro para habilitar o login Google.";refresh();
+ ready=true;googleReady=true;consent.disabled=false;$("loginStatus").textContent="";refresh();
  }catch{$("loginStatus").textContent="Não foi possível iniciar o login Google.";}
  };
  script.onerror=()=>{$("loginStatus").textContent="Não foi possível carregar o login Google. Tente em um navegador externo.";};
@@ -122,7 +121,7 @@ $("form").onsubmit=async e=>{
  }catch(err){$("status").textContent=err.message||"Não foi possível enviar.";}
  finally{busy=false;consent.disabled=!ready;message.readOnly=false;refresh();}
 };
-$("again").onclick=()=>{$("success").hidden=true;$("form").hidden=false;$("loginStatus").textContent="Autorize o registro para continuar.";refresh();message.focus();};
+$("again").onclick=()=>{$("success").hidden=true;$("form").hidden=false;$("loginStatus").textContent="";refresh();message.focus();};
 refresh();init();
 </script>
 </body>
