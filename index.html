@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111114">
+<title>Secret Message | Mensagens identificadas</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top,#40202e,transparent 65%),#111114;color:#fff;font:16px system-ui,sans-serif;min-height:100svh}
+main{max-width:480px;margin:auto;min-height:100svh;padding:28px 22px;display:flex;flex-direction:column;gap:20px}
+header{text-align:center;font-weight:800;letter-spacing:2px;font-size:13px;color:#e7c5d1}
+h1,h2,p{margin:0}h1{font-size:25px;line-height:1.2}h2{font-size:21px}
+.card{background:#fff0f4;color:#201a20;border-radius:26px;overflow:hidden;box-shadow:0 15px 45px #0004}
+.person{background:#fff;padding:20px}.handle{font-size:13px;color:#716876;margin-bottom:6px}
+.compose{padding:20px}textarea{width:100%;min-height:170px;resize:vertical;background:transparent;border:0;color:#201a20;font:600 20px system-ui;outline-color:#ff3159}
+.count{text-align:right;color:#756975;font-size:12px}
+form{display:flex;flex-direction:column;gap:16px}
+.notice{font-size:14px;line-height:1.55;color:#e8d7e0}
+.consent{display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid #755161;border-radius:14px;line-height:1.4;font-size:14px}
+.consent input{width:20px;height:20px;flex:none;accent-color:#ff3659}
+.auth{display:grid;justify-items:center;gap:10px;text-align:center}
+button{border:0;border-radius:99px;padding:15px 20px;font:700 16px system-ui;cursor:pointer}
+.primary{background:linear-gradient(110deg,#ff553c,#ff2757);color:white;width:100%}
+button:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;color:#fff;text-decoration:underline;font-size:13px}
+.status{font-size:14px;line-height:1.5;color:#ffc6d2;text-align:center}
+footer{margin-top:auto;text-align:center;font-size:12px;color:#c4b7c2}
+dialog{width:min(90%,420px);border:1px solid #795565;border-radius:20px;background:#211921;color:#fff;padding:24px;line-height:1.55}
+dialog p{margin:12px 0}dialog::backdrop{background:#000b}
+.success{text-align:center;padding:35px 0;display:grid;gap:18px}
+a{color:#ffd5e0}button:focus-visible,a:focus-visible{outline:2px solid #ff7292;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<header>SECRET MESSAGE</header>
+<p class="notice">Site independente para envio de mensagens identificadas. Não é afiliado a aplicativos de terceiros.</p>
+<form id="form">
+<section class="card">
+<div class="person"><p class="handle" id="recipient">Destinatário</p><h1>Envie uma mensagem identificada</h1></div>
+<div class="compose"><textarea id="message" required maxlength="1000" placeholder="Escreva sua mensagem..." aria-label="Sua mensagem"></textarea><p class="count" id="count">0/1000</p></div>
+</section>
+<p id="disclosure" class="notice">Seu nome de perfil Google, a mensagem e o horário serão registrados em uma planilha privada, acessível ao responsável e ao destinatário autorizado. A mensagem não é anônima para eles.</p>
+<label class="consent"><input type="checkbox" id="consent" required disabled><span>Autorizo o registro do meu nome Google junto à mensagem, para que o responsável e o destinatário autorizado possam identificá-la.</span></label>
+<div class="auth">
+<div id="googleButton" hidden></div>
+<p id="loginStatus" class="notice" role="status">Verificando disponibilidade...</p>
+<button id="logout" class="link" type="button" hidden>Trocar conta ou cancelar login</button>
+</div>
+<button class="primary" type="submit" id="send" disabled aria-describedby="disclosure">Enviar mensagem identificada</button>
+<p class="status" id="status" role="status"></p>
+</form>
+<section class="success" id="success" hidden><h2>Mensagem enviada!</h2><p class="notice">O servidor confirmou o recebimento da sua mensagem identificada.</p><button class="primary" id="again" type="button">Escrever outra mensagem</button></section>
+<footer><a href="#privacidade" id="privacyLink">Privacidade</a> · <a href="#termos" id="termsLink">Termos de uso</a><p style="margin-top:10px">Secret Message · serviço independente</p></footer>
+</main>
+<dialog id="privacy"><h2>Privacidade</h2><p>O serviço utiliza o login Google para validar a identidade do remetente. Apenas o nome de perfil, a mensagem e o horário são registrados na planilha privada pelo servidor. O responsável e o destinatário autorizado podem consultar essas informações para receber e moderar mensagens.</p><p id="details">Informações de contato e retenção ainda indisponíveis. O envio permanece bloqueado até a configuração do serviço.</p><form method="dialog"><button class="primary">Fechar</button></form></dialog>
+<dialog id="terms"><h2>Termos de uso</h2><p>O envio é voluntário e identificado. Não envie ameaças, assédio ou dados pessoais de terceiros sem autorização. Você pode fechar a página sem enviar.</p><form method="dialog"><button class="primary">Fechar</button></form></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let credential="",ready=false,googleReady=false,busy=false;
+const message=$("message"),consent=$("consent");
+function refresh(){
+ $("count").textContent=message.value.length+"/1000";
+ $("googleButton").hidden=!(ready&&googleReady&&consent.checked&&!credential&&!busy);
+ $("send").disabled=!(ready&&consent.checked&&credential&&message.value.trim()&&!busy);
+ $("logout").hidden=!credential;
+}
+function clearLogin(){
+ credential="";
+ if(window.google?.accounts?.id){google.accounts.id.cancel();google.accounts.id.disableAutoSelect();}
+}
+message.addEventListener("input",refresh);
+consent.addEventListener("change",()=>{
+ if(!consent.checked){clearLogin();$("loginStatus").textContent="Autorize o registro para continuar.";}
+ else $("loginStatus").textContent=googleReady?"Escolha sua conta no botão oficial do Google.":"Aguarde o carregamento do Google.";
+ refresh();
+});
+$("logout").onclick=()=>{clearLogin();consent.checked=false;$("loginStatus").textContent="Login cancelado. Autorize novamente se desejar.";refresh();};
+$("privacyLink").onclick=e=>{e.preventDefault();$("privacy").showModal();};
+$("termsLink").onclick=e=>{e.preventDefault();$("terms").showModal();};
+async function init(){
+ try{
+ const response=await fetch("/api/config",{cache:"no-store"});
+ if(!response.ok)throw Error("Configuração indisponível");
+ const c=await response.json();
+ $("recipient").textContent=c.recipient||"Destinatário";
+ if(c.privacyContact&&c.retentionDays)$("details").textContent="Prazo de retenção informado pelo responsável: "+c.retentionDays+" dias. Contato para dúvidas, acesso ou exclusão: "+c.privacyContact+".";
+ if(!c.configured||!c.clientId){$("loginStatus").textContent="O serviço ainda não está configurado para envio.";return;}
+ if(/Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent)){$("loginStatus").textContent="Abra esta página no Chrome ou Safari pelo menu do aplicativo para usar o login Google.";return;}
+ const script=document.createElement("script");
+ script.src="https://accounts.google.com/gsi/client";script.async=true;
+ script.onload=()=>{
+ try{
+ google.accounts.id.initialize({client_id:c.clientId,auto_select:false,button_auto_select:false,callback:r=>{
+ if(!consent.checked||!ready||typeof r.credential!=="string")return;
+ credential=r.credential;$("loginStatus").textContent="Conta Google autorizada. Confirme o envio da mensagem identificada.";refresh();
+ }});
+ google.accounts.id.renderButton($("googleButton"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"pt_BR"});
+ ready=true;googleReady=true;consent.disabled=false;$("loginStatus").textContent="Autorize o registro para habilitar o login Google.";refresh();
+ }catch{$("loginStatus").textContent="Não foi possível iniciar o login Google.";}
+ };
+ script.onerror=()=>{$("loginStatus").textContent="Não foi possível carregar o login Google. Tente em um navegador externo.";};
+ document.head.appendChild(script);
+ }catch{$("loginStatus").textContent="Servidor indisponível. Nenhuma mensagem será enviada.";}
+}
+$("form").onsubmit=async e=>{
+ e.preventDefault();
+ if(!ready||!consent.checked||!credential||!message.value.trim()||busy)return;
+ busy=true;consent.disabled=true;message.readOnly=true;refresh();$("status").textContent="";
+ try{
+ const r=await fetch("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:message.value,credential,consent:consent.checked})});
+ const d=await r.json();if(!r.ok||d.ok!==true)throw Error(d.error||"Envio não confirmado.");
+ message.value="";clearLogin();consent.checked=false;$("form").hidden=true;$("success").hidden=false;
+ }catch(err){$("status").textContent=err.message||"Não foi possível enviar.";}
+ finally{busy=false;consent.disabled=!ready;message.readOnly=false;refresh();}
+};
+$("again").onclick=()=>{$("success").hidden=true;$("form").hidden=false;$("loginStatus").textContent="Autorize o registro para continuar.";refresh();message.focus();};
+refresh();init();
+</script>
+</body>
+</html>
