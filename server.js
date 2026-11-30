@@ -34,7 +34,8 @@ app.post('/api/messages',rateLimit({windowMs:60000,limit:5,standardHeaders:true,
   return res.status(201).json({ok:true});
  }catch{ return res.status(502).json({error:'Não foi possível gravar a mensagem. Tente novamente mais tarde.'}); }
 });
-app.use(express.static(fileURLToPath(new URL('./public',import.meta.url))));
+app.get('/',(_,res)=>res.sendFile(fileURLToPath(new URL('./index.html',import.meta.url))));
+app.get('/index.html',(_,res)=>res.sendFile(fileURLToPath(new URL('./index.html',import.meta.url))));
 app.use((err,req,res,next)=>res.status(400).json({error:'Solicitação inválida.'}));
 if(!process.env.VERCEL)app.listen(PORT,()=>console.log('Secret Message — porta '+PORT));
 export default app;
