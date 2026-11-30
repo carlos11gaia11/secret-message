@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0;url=./public/index.html">
-  <title>Secret Message</title>
-  <script>location.replace(new URL('./public/index.html',location.href).href);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Message — prévia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#351923,transparent 55%),#111114;color:#fff;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;min-height:100vh;padding:28px 22px;display:flex;flex-direction:column;gap:20px}header{text-align:center;color:#e0c6cf;font-weight:800;letter-spacing:2px;font-size:13px}.card{border-radius:28px;overflow:hidden;background:#fff0f4;color:#19171a}.person{background:white;padding:20px;display:flex;align-items:center;gap:12px}.avatar{background:#f6aec5;color:#6c3045;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900}.handle{font-size:13px;color:#777681}.headline{font-size:21px;font-weight:900;line-height:1.15}.compose{padding:20px}textarea{background:transparent;border:0;width:100%;min-height:170px;font:700 20px system-ui;resize:vertical;color:#242028}.bottom{display:flex;justify-content:space-between;align-items:center;color:#827580;font-size:12px}button{cursor:pointer;border:0;border-radius:99px;font:700 16px system-ui;padding:15px}.dice{background:white;padding:10px 16px}.primary{background:linear-gradient(105deg,#ff553c,#ff2757);color:white;width:100%;margin-top:20px}.primary:disabled{opacity:.5}.notice{text-align:center;color:#e4cbd7;line-height:1.5;font-size:14px}.success{text-align:center;padding-top:80px}.check{background:white;color:#ff315a;border-radius:50%;width:100px;height:100px;margin:auto;display:grid;place-items:center;font-size:60px}h1{font-size:40px}footer{text-align:center;color:#bcb0be;margin-top:auto;font-size:12px}[hidden]{display:none!important}
+</style>
 </head>
-<body><p>Abrindo Secret Message... <a href="./public/index.html">Continuar</a></p></body>
-</html>
+<body><main><header>✦ SECRET MESSAGE</header><p class="notice">Prévia de desenvolvimento. Nenhum dado é coletado e nenhuma mensagem real é enviada.</p>
+<form id="form"><section class="card"><div class="person"><div class="avatar">S</div><div><div class="handle">@destinatario</div><div class="headline">me manda uma mensagem secreta</div></div></div><div class="compose"><textarea id="message" maxlength="1000" placeholder="escreve aqui..." aria-label="Mensagem de teste" required></textarea><div class="bottom"><span id="count">0/1000</span><button type="button" class="dice" id="dice" aria-label="Sugerir mensagem">⚄</button></div></div></section><button class="primary" id="send" disabled>Simular envio</button></form>
+<section id="success" class="success" hidden><div class="check">✓</div><h1>Envio simulado!</h1><p>Nenhuma mensagem foi gravada.</p><button id="again" class="primary">Testar outra mensagem</button></section><footer>Secret Message · versão de desenvolvimento</footer></main>
+<script>
+const $=id=>document.getElementById(id);const input=$('message');function refresh(){$('count').textContent=input.value.length+'/1000';$('send').disabled=!input.value.trim()}input.addEventListener('input',refresh);$('dice').onclick=()=>{input.value='Qual foi sua melhor lembrança comigo?';refresh()};$('form').onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;input.value='';refresh();$('form').hidden=true;$('success').hidden=false};$('again').onclick=()=>{$('success').hidden=true;$('form').hidden=false;input.focus()};refresh();
+</script></body></html>
