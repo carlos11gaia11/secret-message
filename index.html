@@ -1,43 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Secret Message — prévia</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Secret Message — acesso ao site</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#351923,transparent 55%),#111114;color:#fff;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;min-height:100vh;padding:28px 22px;display:flex;flex-direction:column;gap:20px}header{text-align:center;color:#e0c6cf;font-weight:800;letter-spacing:2px;font-size:13px}.card{border-radius:28px;overflow:hidden;background:#fff0f4;color:#19171a}.person{background:white;padding:20px;display:flex;align-items:center;gap:12px}.avatar{background:#f6aec5;color:#6c3045;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900}.handle{font-size:13px;color:#777681}.headline{font-size:21px;font-weight:900;line-height:1.15}.compose{padding:20px}textarea{background:transparent;border:0;width:100%;min-height:170px;font:700 20px system-ui;resize:vertical;color:#242028}.bottom{display:flex;justify-content:space-between;align-items:center;color:#827580;font-size:12px}button{cursor:pointer;border:0;border-radius:99px;font:700 16px system-ui;padding:15px}.dice{background:white;padding:10px 16px}.primary{background:linear-gradient(105deg,#ff553c,#ff2757);color:white;width:100%;margin-top:20px}.primary:disabled{opacity:.5}.notice{text-align:center;color:#e4cbd7;line-height:1.5;font-size:14px}.success{text-align:center;padding-top:80px}.check{background:white;color:#ff315a;border-radius:50%;width:100px;height:100px;margin:auto;display:grid;place-items:center;font-size:60px}h1{font-size:40px}footer{text-align:center;color:#bcb0be;margin-top:auto;font-size:12px}[hidden]{display:none!important}
-.welcome{border:1px solid #65404e;border-radius:26px;background:#21171f;color:#fff;width:min(90%,400px);padding:30px;text-align:center;box-shadow:0 20px 70px #0008}.welcome::backdrop{background:#100d11db}.welcome h2{font-size:28px;margin:18px 0 8px}.welcome .notice{margin:12px 0}.welcome-icon{width:78px;height:78px;margin:auto;border-radius:22px;background:#ff3655;display:grid;place-items:center}.welcome a{display:block;border-radius:99px;padding:15px;background:#fff;color:#171419;font-weight:800;text-decoration:none;margin-top:16px}.welcome .primary{margin-top:14px}
-</style>
-</head>
-<body><main><header>✦ SECRET MESSAGE</header><p class="notice">Prévia de desenvolvimento. Nenhum dado é coletado e nenhuma mensagem real é enviada.</p>
-<dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle"><div class="welcome-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none"><path d="M7 9h34v24H22l-10 8v-8H7z" stroke="white" stroke-width="3" stroke-linejoin="round"/><path d="M15 17h18M15 24h13" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><h2 id="welcomeTitle">Conheça o Secret Message!</h2><p class="notice"></p><a id="welcomeExternal" href="#" target="_blank" rel="noopener noreferrer" hidden>Conhecer aplicativo externo</a><p class="notice"></p><button class="primary" type="button" id="continuePreview">Continuar para a prévia</button></dialog>
-<form id="form"><section class="card"><div class="person"><div class="avatar">M</div><div><div class="handle">@myllena_mantovani</div><div class="headline">me manda uma mensagem secreta</div></div></div><div class="compose"><textarea id="message" maxlength="1000" placeholder="escreve aqui..." aria-label="Mensagem de teste" required></textarea><div class="bottom"><span id="count">0/1000</span><button type="button" class="dice" id="dice" aria-label="Sugerir mensagem">⚄</button></div></div></section><p class="notice" id="notice">N</p><p class="notice" id="account" hidden>Conta fictícia confirmada. Nenhum dado real foi acessado.</p><button class="primary" id="send" aria-describedby="notice" disabled>Entrar com Google para enviar (teste)</button></form>
-<dialog id="chooser" style="max-width:340px;width:90%;border:0;border-radius:20px;padding:24px"><h2>Confirmar conta — simulação</h2><p>Este teste não acessa o Google. Na versão real você escolherá ou confirmará uma conta.</p><button type="button" id="confirmAccount">Confirmar conta fictícia</button><button type="button" id="cancelAccount">Cancelar</button></dialog><section id="success" class="success" hidden><div class="check">✓</div><h1>Envio simulado!</h1><p>Nenhuma mensagem foi gravada.</p><button id="again" class="primary">Testar outra mensagem</button></section><footer><p>Secret Message · versão de desenvolvimento</p><p><a id="externalApp" href="#" target="_blank" rel="noopener noreferrer" hidden style="color:#fff">Consultar aplicativo externo (opcional)</a></p></footer></main>
-<script>
-const $=id=>document.getElementById(id);const input=$('message');let accountConfirmed=false;$('confirmAccount').onclick=()=>{accountConfirmed=true;$('chooser').close();$('account').hidden=false;$('send').textContent='Simular envio';refresh()};$('cancelAccount').onclick=()=>$('chooser').close();function refresh(){$('count').textContent=input.value.length+'/1000';$('send').disabled=!input.value.trim()}input.addEventListener('input',refresh);$('dice').onclick=()=>{input.value='Qual foi sua melhor lembrança comigo?';refresh()};$('form').onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;if(!accountConfirmed){$('chooser').showModal();return;}input.value='';refresh();$('form').hidden=true;$('success').hidden=false};$('again').onclick=()=>{$('success').hidden=true;$('form').hidden=false;input.focus()};refresh();
-
-// Link externo opcional, independente da autenticação.
-const APP_LINK = 'https://play.google.com/store/apps/details?id=com.scretmobile';
-try {
-  const externalURL = new URL(APP_LINK);
-  if (externalURL.protocol === 'https:') {
-    const link = document.getElementById('externalApp');
-    link.href = externalURL.href;
-    link.hidden = false;
-    const welcomeLink = document.getElementById('welcomeExternal');
-    welcomeLink.href = externalURL.href;
-    welcomeLink.hidden = false;
-  }
-} catch {}
-
-const welcome = $('welcome');
-$('continuePreview').onclick = () => welcome.close();
-let welcomeSeen = false;
-try { welcomeSeen = sessionStorage.getItem('secret-message-preview-welcome') === '1'; } catch {}
-if (!welcomeSeen) {
-  welcome.showModal();
-  welcome.addEventListener('close', () => {
-    try { sessionStorage.setItem('secret-message-preview-welcome','1'); } catch {}
-  }, {once:true});
-}
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#351923,transparent 60%),#111114;color:#fff;font:16px system-ui,sans-serif;padding:22px}main{width:min(100%,400px);background:#21171f;border:1px solid #65404e;border-radius:26px;padding:30px;text-align:center;box-shadow:0 20px 70px #0008}h1{font-size:27px}p{line-height:1.55;color:#e4cbd7;font-size:15px}.logo{font-size:35px;color:#ff597a}.primary{display:block;border-radius:99px;padding:16px;background:linear-gradient(105deg,#ff553c,#ff2757);color:#fff;text-decoration:none;font-weight:800;margin-top:24px}.primary:focus-visible{outline:2px solid white;outline-offset:4px}small{display:block;margin-top:18px;color:#cfbeca;line-height:1.5}
+</style></head>
+<body><main><div class="logo" aria-hidden="true">✦</div><h1>Secret Message</h1><p>Acesse nosso site independente para enviar uma mensagem identificada. Não é afiliado ao aplicativo Scret da Google Play.</p><p>Se você autorizar o envio, seu nome de perfil Google, a mensagem e o horário serão registrados em uma planilha privada, acessível ao responsável e ao destinatário autorizado. O envio não é anônimo para eles.</p><a class="primary" href="https://secret-message-inky-iota.vercel.app/">Continuar para o site e entrar com Google</a><small>Você poderá autorizar o registro e confirmar sua conta no site. Esta página não solicita nem coleta dados.</small></main></body></html>
