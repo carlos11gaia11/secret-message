@@ -14,7 +14,7 @@ const tab="'"+SHEET_NAME.replaceAll("'","''")+"'";
 app.disable('x-powered-by');
 app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer-when-downgrade');res.set('Cross-Origin-Opener-Policy','same-origin-allow-popups');res.set('Cache-Control','no-store');next();});
 app.use(express.json({limit:'16kb'}));
-app.get('/api/config',(_,res)=>res.json({clientId:ready?GOOGLE_CLIENT_ID:'',recipient:RECIPIENT_HANDLE,privacyContact:PRIVACY_CONTACT||'',retentionDays:ready?Number(RETENTION_DAYS):null}));
+app.get('/api/config',(_,res)=>res.json({clientId:ready?GOOGLE_CLIENT_ID:'',configured:ready,setupStatus:ready?'ready':!GOOGLE_CLIENT_ID?'oauth_pending':(!SPREADSHEET_ID||!(GOOGLE_SERVICE_ACCOUNT_JSON||process.env.GOOGLE_APPLICATION_CREDENTIALS))?'storage_pending':'privacy_pending',recipient:RECIPIENT_HANDLE,privacyContact:PRIVACY_CONTACT||'',retentionDays:ready?Number(RETENTION_DAYS):null}));
 app.post('/api/messages',rateLimit({windowMs:60000,limit:5,standardHeaders:true,legacyHeaders:false,message:{error:'Muitas tentativas. Tente novamente em um minuto.'}}),async(req,res)=>{
  if(req.get('origin')!==PUBLIC_ORIGIN||!req.is('application/json'))return res.status(403).json({error:'Origem não autorizada.'});
  if(!ready)return res.status(503).json({error:'Integração ainda não configurada.'});
